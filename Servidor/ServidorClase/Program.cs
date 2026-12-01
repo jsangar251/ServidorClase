@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using ServidorClase.Database;
 using ServidorClase.Database.Repositories;
+using ServidorClase.Mappers;
 using ServidorClase.Servicies;
 using System.Text.Json.Serialization;
 
@@ -26,6 +27,9 @@ namespace ServidorClase
             builder.Services.AddScoped<UnitOfWork>();
             builder.Services.AddScoped<CarService>();
             builder.Services.AddScoped<UserService>();
+
+            builder.Services.AddTransient<UserMapper>();
+            builder.Services.AddTransient<CarMapper>();
 
             var app = builder.Build();
 

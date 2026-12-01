@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ServidorClase.Database;
 using ServidorClase.Database.Entities;
+using ServidorClase.Dtos;
 
 namespace ServidorClase.Servicies;
 
@@ -28,8 +29,15 @@ public class CarService
         return await _unitOfWork.CarRepository.GetAllCarsByNameAsync(name);
     }
 
-    public async Task<Car> AddCarAsync(Car newCar)
+    public async Task<Car> AddCarAsync(AddCarDto addCarDto)
     {
+        Car newCar = new Car
+        {
+            Name = addCarDto.Name,
+            Price = addCarDto.Price,
+            OwnerId = addCarDto.OwnerId,
+        };
+
         Car car = await _unitOfWork.CarRepository.InsertAsync(newCar);
         await _unitOfWork.SaveAsync();
 

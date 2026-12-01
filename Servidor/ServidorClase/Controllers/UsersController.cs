@@ -3,6 +3,7 @@ using ServidorClase.Database;
 using ServidorClase.Database.Entities;
 using ServidorClase.Database.Repositories;
 using ServidorClase.Dtos;
+using ServidorClase.Mappers;
 using ServidorClase.Servicies;
 
 namespace ServidorClase.Controllers;
@@ -12,52 +13,36 @@ namespace ServidorClase.Controllers;
 public class UsersController : ControllerBase
 {
     private readonly UserService _userService;
+    private readonly UserMapper _userMapper;
 
-    public UsersController(UserService userService)
+    public UsersController(UserService userService, UserMapper userMapper)
     {
         _userService = userService;
+        _userMapper = userMapper;
     }
 
     [HttpGet]
     public async Task<IEnumerable<UserDto>> GetAllUsersAsync()
     {
         IEnumerable<User> users = await _userService.GetAllUsersAsync();
-        List<UserDto> userDtos = [];
 
-        foreach (User user in users)
-        {
-            UserDto userDto = new UserDto
-            {
-                Id = user.Id,
-                Name = user.Name,
-                Email = user.Email
-            };
-
-            userDtos.Add(userDto);
-        }
-
-        return userDtos;
+        return _userMapper.ToDto(users);
     }
 
     [HttpGet("{id}")]
     public async Task<UserDto?> GetUserAsync(int id)
     {
         User? user = await _userService.GetUserAsync(id);
-        UserDto? userDto;
-
+        UserDto? userDto = user is not null ? _userMapper.ToDto(user) : null;
+        /*
         if (user is not null)
         {
-            userDto = new UserDto
-            {
-                Id = user.Id,
-                Name = user.Name,
-                Email = user.Email
-            };
+            userDto = _userMapper.ToDto(user);
         } 
         else
         {
             userDto = null;
-        }
+        }*/
 
         return userDto;
     }

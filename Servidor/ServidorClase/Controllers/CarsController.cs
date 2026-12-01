@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore.ChangeTracking;
 using ServidorClase.Database;
 using ServidorClase.Database.Entities;
 using ServidorClase.Database.Repositories;
+using ServidorClase.Dtos;
+using ServidorClase.Mappers;
 using ServidorClase.Servicies;
 
 namespace ServidorClase.Controllers;
@@ -13,32 +15,41 @@ namespace ServidorClase.Controllers;
 public class CarsController : ControllerBase
 {
     private readonly CarService _carService;
+    private readonly CarMapper _carMapper;
 
-    public CarsController(CarService carService)
+    public CarsController(CarService carService, CarMapper carMapper)
     {
         _carService = carService;
+        _carMapper = carMapper;
     }
 
     [HttpGet]
-    public async Task<IEnumerable<Car>> GetAllCarsAsync()
+    public async Task<IEnumerable<CarDto>> GetAllCarsAsync()
     {
-        return await _carService.GetAllCarsAsync();
+        IEnumerable<Car> allCars = await _carService.GetAllCarsAsync();
+
+        return _carMapper.ToDto(allCars);
     }
 
     [HttpGet("{id}")]
-    public async Task<Car?> GetCarAsync(int id)
+    public async Task<CarDto?> GetCarAsync(int id)
     {
-        return await _carService.GetCarAsync(id);
+        Car? car = await _carService.GetCarAsync(id);
+        CarDto? usecarDto = car is not null ? _carMapper.ToDto(car) : null;
+
+        return usecarDto;
     }
 
     [HttpGet("byname/{name}")]
-    public async Task<IEnumerable<Car>> GetAllCarsByNameAsync(string name)
+    public async Task<IEnumerable<CarDto>> GetAllCarsByNameAsync(string name)
     {
-        return await _carService.GetAllCarsByNameAsync(name);
+        IEnumerable<Car> allCars = await _carService.GetAllCarsByNameAsync(name);
+
+        return _carMapper.ToDto(allCars);
     }
 
     [HttpPost]
-    public async Task<ActionResult<Car>> AddCarAsync([FromBody] Car newCar)
+    public async Task<ActionResult<Car>> AddCarAsync([FromBody] AddCarDto newCar)
     {
         Car car = await _carService.AddCarAsync(newCar);
 
