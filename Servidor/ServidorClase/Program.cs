@@ -1,9 +1,11 @@
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using ServidorClase.Database;
 using ServidorClase.Database.Repositories;
 using ServidorClase.Mappers;
 using ServidorClase.Servicies;
+using System.Text;
 using System.Text.Json.Serialization;
 
 namespace ServidorClase
@@ -31,6 +33,18 @@ namespace ServidorClase
             builder.Services.AddTransient<UserMapper>();
             builder.Services.AddTransient<CarMapper>();
 
+            builder.Services.AddAuthentication().AddJwtBearer(options =>
+            {
+                string key = Environment.GetEnvironmentVariable("JWT_KEY");
+
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidateAudience = false,
+                    ValidateIssuer = false,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key))
+                };
+            });
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -46,7 +60,9 @@ namespace ServidorClase
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
+
 
 
             app.MapControllers();
