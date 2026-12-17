@@ -31,7 +31,7 @@ public class AuthController : ControllerBase
             {
                 { "id", 5 },
                 { ClaimTypes.Email, data.Email },
-                { ClaimTypes.Role, "user" }
+                { ClaimTypes.Role, "admin" }
             },
             Expires = DateTime.UtcNow.AddMinutes(30),
             SigningCredentials = new SigningCredentials(
@@ -47,9 +47,18 @@ public class AuthController : ControllerBase
     }
 
     [Authorize(Roles = "admin")]
-    [HttpGet]
+    [HttpGet("secreto")]
     public string Secreto()
     {
         return "Secreto";
+    }
+
+    [Authorize]
+    [HttpGet("get-email")]
+    public string? GetEmail()
+    {
+        string? email = User.FindFirstValue(ClaimTypes.Email);
+
+        return email;
     }
 }
